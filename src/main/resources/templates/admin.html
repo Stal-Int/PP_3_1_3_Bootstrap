@@ -160,39 +160,39 @@
 <div class="modal fade" id="editModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form th:action="@{/admin/edit}" method="post">
+            <form th:action="@{/admin/edit}" th:object="${editUser}" method="post">
                 <div class="modal-header">
                     <h5 class="modal-title">Edit user</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name="id" id="edit-id">
+                    <input type="hidden" th:field="*{id}">
 
                     <div class="mb-2">
                         <label class="form-label">First name</label>
-                        <input class="form-control" name="username" id="edit-username">
+                        <input class="form-control" th:field="*{username}" id="edit-username">
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Last name</label>
-                        <input class="form-control" name="name" id="edit-name">
+                        <input class="form-control" th:field="*{name}" id="edit-name">
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Age</label>
-                        <input type="number" class="form-control" name="age" id="edit-age">
+                        <input type="number" class="form-control" th:field="*{age}" id="edit-age">
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Email</label>
-                        <input type="email" class="form-control" name="email" id="edit-email">
+                        <input type="email" class="form-control" th:field="*{email}" id="edit-email">
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Password</label>
-                        <input type="password" class="form-control" name="password" id="edit-password">
+                        <input type="password" class="form-control" th:field="*{password}" placeholder="Leave blank to keep current">
                     </div>
                     <div class="mb-2">
                         <label class="form-label">Role</label>
                         <select multiple class="form-select" name="roleNames" id="edit-roles">
-                            <option>ADMIN</option>
-                            <option>USER</option>
+                            <option value="ROLE_ADMIN">ADMIN</option>
+                            <option value="ROLE_USER">USER</option>
                         </select>
                     </div>
                 </div>

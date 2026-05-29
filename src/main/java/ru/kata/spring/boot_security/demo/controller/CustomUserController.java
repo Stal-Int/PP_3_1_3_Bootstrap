@@ -31,7 +31,7 @@ public class CustomUserController {
         user.setName(userData.getName());
         user.setEmail(userData.getEmail());
         user.setAge(userData.getAge());
-        userService.updateUser(user);
+        userService.updateUser(user, null);
         return "redirect:/user";
     }
 }

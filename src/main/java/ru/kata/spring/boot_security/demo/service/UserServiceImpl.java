@@ -1,5 +1,7 @@
 package ru.kata.spring.boot_security.demo.service;
 
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,16 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
+    @Transactional(readOnly = true)
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found with email: " + email);
+        }
+        return user;
+    }
+
+    @Override
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
@@ -55,6 +67,7 @@ public class UserServiceImpl implements UserService {
                 user.setRoles(Collections.singleton(userRole));
             }
         }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
     }
@@ -67,8 +80,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUser(User user) {
-        User existing = userRepository.findById(user.getId()).orElseThrow();
+    public void updateUser(User user, String[] roleNames) {
+        User existing = userRepository.findById(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         existing.setName(user.getName());
         existing.setEmail(user.getEmail());
@@ -79,8 +93,8 @@ public class UserServiceImpl implements UserService {
             existing.setPassword(passwordEncoder.encode(user.getPassword()));
         }
 
-        if (user.getRoles() != null && !user.getRoles().isEmpty()) {
-            existing.setRoles(user.getRoles());
+        if (roleNames != null && roleNames.length > 0) {
+            existing.setRoles(mapRoleNames(roleNames));
         }
 
         userRepository.save(existing);
@@ -88,21 +102,27 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void saveUserWithRoles(User user, Set<Role> roles) {
-        user.setRoles(roles);
+    public void saveUserWithRoles(User user, String[] roleNames) {
+        if (roleNames != null && roleNames.length > 0) {
+            user.setRoles(mapRoleNames(roleNames));
+        } else {
+            Role defaultRole = roleRepository.findByName("ROLE_USER");
+            user.setRoles(defaultRole != null ? Set.of(defaultRole) : Set.of());
+        }
         saveUser(user);
     }
 
     @Override
     public Set<Role> mapRoleNames(String[] roleNames) {
         Set<Role> roles = new HashSet<>();
-        for (String r : roleNames) {
-            Role role = roleRepository.findByName("ROLE_" + r);
-            if (role != null) {
-                roles.add(role);
+        if (roleNames != null) {
+            for (String r : roleNames) {
+                Role role = roleRepository.findByName("ROLE_" + r);
+                if (role != null) {
+                    roles.add(role);
+                }
             }
         }
-
         return roles;
     }
 }
